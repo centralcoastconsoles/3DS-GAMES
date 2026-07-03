@@ -1,26 +1,97 @@
 <!DOCTYPE html>
 <html>
 <head>
-  <title>3DS Downloads</title>
+  <title>Game Vault</title>
   <script src="https://cdn.jsdelivr.net/npm/qrcodejs/qrcode.min.js"></script>
+
   <style>
-    body { font-family: Arial; max-width: 700px; margin: auto; padding: 20px; }
-    input, button { padding: 10px; margin: 5px 0; width: 100%; }
-    .game { border: 1px solid #ccc; padding: 15px; margin-top: 15px; border-radius: 10px; }
+    body {
+      font-family: Arial, sans-serif;
+      background: #101820;
+      color: white;
+      max-width: 750px;
+      margin: auto;
+      padding: 25px;
+    }
+
+    h1 {
+      text-align: center;
+      color: #00ffcc;
+      text-shadow: 0 0 10px #00ffcc;
+    }
+
+    .box {
+      background: #1b2838;
+      border: 2px solid #00ffcc;
+      border-radius: 15px;
+      padding: 20px;
+      margin-top: 20px;
+      box-shadow: 0 0 15px #00ffcc55;
+    }
+
+    input, button {
+      padding: 12px;
+      margin: 8px 0;
+      width: 100%;
+      border-radius: 8px;
+      border: none;
+      font-size: 16px;
+    }
+
+    input {
+      background: #0b1118;
+      color: white;
+      border: 1px solid #00ffcc;
+    }
+
+    button {
+      background: #00ffcc;
+      color: #101820;
+      font-weight: bold;
+      cursor: pointer;
+    }
+
+    button:hover {
+      background: #00c9a7;
+    }
+
+    .game {
+      background: #182536;
+      border: 1px solid #00ffcc;
+      padding: 15px;
+      margin-top: 15px;
+      border-radius: 12px;
+    }
+
+    .qr {
+      background: white;
+      padding: 10px;
+      display: inline-block;
+      margin-top: 10px;
+    }
+
+    #status {
+      text-align: center;
+      color: #00ffcc;
+      font-weight: bold;
+    }
   </style>
 </head>
+
 <body>
-  <h1>3DS Game Downloads</h1>
+  <h1>Game Vault</h1>
 
-  <input id="name" placeholder="Name">
-  <input id="serial" placeholder="First 5 characters of 3DS serial">
-  <button onclick="login()">Login</button>
+  <div class="box">
+    <h2>Enter Your Key</h2>
+    <input id="key" placeholder="Example: CW123">
+    <button onclick="login()">Unlock Games</button>
+    <p id="status"></p>
+  </div>
 
-  <p id="status"></p>
   <div id="games"></div>
 
   <script>
-    const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbwP6vcd_0MkOfOytUoIiF0bH7XSI93E1UNmEcEYBUPudRiDu8N9Pxs4HDfcIFtWx0HcPg/exec";
+    const SCRIPT_URL = "PASTE_YOUR_APPS_SCRIPT_WEB_APP_URL_HERE";
 
     function jsonp(url, callbackName) {
       const script = document.createElement("script");
@@ -29,8 +100,7 @@
     }
 
     function login() {
-      const name = document.getElementById("name").value.trim();
-      const serial = document.getElementById("serial").value.trim();
+      const key = document.getElementById("key").value.trim();
 
       window.handleLogin = function(data) {
         const status = document.getElementById("status");
@@ -42,7 +112,7 @@
           return;
         }
 
-        status.textContent = "Credits remaining: " + data.credits;
+        status.textContent = "Credits Remaining: " + data.credits;
 
         data.games.forEach(game => {
           const div = document.createElement("div");
@@ -55,17 +125,17 @@
           `;
 
           div.querySelector("button").onclick = function() {
-            useCredit(name, serial, game.name, game.link, div.querySelector(".qr"));
+            useCredit(key, game.name, game.link, div.querySelector(".qr"));
           };
 
           gamesDiv.appendChild(div);
         });
       };
 
-      jsonp(`${SCRIPT_URL}?action=login&name=${encodeURIComponent(name)}&serial=${encodeURIComponent(serial)}`, "handleLogin");
+      jsonp(`${SCRIPT_URL}?action=login&key=${encodeURIComponent(key)}`, "handleLogin");
     }
 
-    function useCredit(name, serial, gameName, link, qrDiv) {
+    function useCredit(key, gameName, link, qrDiv) {
       window.handleCredit = function(data) {
         if (!data.success) {
           alert(data.message);
@@ -74,10 +144,10 @@
 
         qrDiv.innerHTML = "";
         new QRCode(qrDiv, link);
-        document.getElementById("status").textContent = "Credits remaining: " + data.credits;
+        document.getElementById("status").textContent = "Credits Remaining: " + data.credits;
       };
 
-      jsonp(`${SCRIPT_URL}?action=useCredit&name=${encodeURIComponent(name)}&serial=${encodeURIComponent(serial)}&game=${encodeURIComponent(gameName)}`, "handleCredit");
+      jsonp(`${SCRIPT_URL}?action=useCredit&key=${encodeURIComponent(key)}&game=${encodeURIComponent(gameName)}`, "handleCredit");
     }
   </script>
 </body>
