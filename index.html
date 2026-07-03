@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>3DS Downloads</title>
+  <script src="https://cdn.jsdelivr.net/npm/qrcodejs/qrcode.min.js"></script>
+  <style>
+    body { font-family: Arial; max-width: 700px; margin: auto; padding: 20px; }
+    input, button { padding: 10px; margin: 5px 0; width: 100%; }
+    .game { border: 1px solid #ccc; padding: 15px; margin-top: 15px; border-radius: 10px; }
+  </style>
+</head>
+<body>
+  <h1>3DS Game Downloads</h1>
+
+  <input id="name" placeholder="Name">
+  <input id="serial" placeholder="First 5 characters of 3DS serial">
+  <button onclick="login()">Login</button>
+
+  <p id="status"></p>
+  <div id="games"></div>
+
+  <script>
+    const SCRIPT_URL = "PASTE_YOUR_APPS_SCRIPT_WEB_APP_URL_HERE";
+
+    function jsonp(url, callbackName) {
+      const script = document.createElement("script");
+      script.src = url + "&callback=" + callbackName;
+      document.body.appendChild(script);
+    }
+
+    function login() {
+      const name = document.getElementById("name").value.trim();
+      const serial = document.getElementById("serial").value.trim();
+
+      window.handleLogin = function(data) {
+        const status = document.getElementById("status");
+        const gamesDiv = document.getElementById("games");
+        gamesDiv.innerHTML = "";
+
+        if (!data.success) {
+          status.textContent = data.message;
+          return;
+        }
+
+        status.textContent = "Credits remaining: " + data.credits;
+
+        data.games.forEach(game => {
+          const div = document.createElement("div");
+          div.className = "game";
+
+          div.innerHTML = `
+            <h3>${game.name}</h3>
+            <button>Use 1 Credit & Show QR</button>
+            <div class="qr"></div>
+          `;
+
+          div.querySelector("button").onclick = function() {
+            useCredit(name, serial, game.name, game.link, div.querySelector(".qr"));
+          };
+
+          gamesDiv.appendChild(div);
+        });
+      };
+
+      jsonp(`${SCRIPT_URL}?action=login&name=${encodeURIComponent(name)}&serial=${encodeURIComponent(serial)}`, "handleLogin");
+    }
+
+    function useCredit(name, serial, gameName, link, qrDiv) {
+      window.handleCredit = function(data) {
+        if (!data.success) {
+          alert(data.message);
+          return;
+        }
+
+        qrDiv.innerHTML = "";
+        new QRCode(qrDiv, link);
+        document.getElementById("status").textContent = "Credits remaining: " + data.credits;
+      };
+
+      jsonp(`${SCRIPT_URL}?action=useCredit&name=${encodeURIComponent(name)}&serial=${encodeURIComponent(serial)}&game=${encodeURIComponent(gameName)}`, "handleCredit");
+    }
+  </script>
+</body>
+</html>
